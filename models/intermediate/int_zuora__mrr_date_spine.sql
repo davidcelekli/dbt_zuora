@@ -29,10 +29,11 @@ with spine as (
     {%- set first_date = var('zuora_mrr_first_date', dbt_utils.get_single_value(first_date_query))|string %}
     {%- set last_date = var('zuora_mrr_last_date', dbt_utils.get_single_value(last_date_query))|string %}
 
+    {# date_spine excludes end_date, so add one day to keep last_date (and its month) in the spine #}
     {{ dbt_utils.date_spine(
         datepart="day",
         start_date = "cast('" ~ first_date[0:10] ~ "'as date)",
-        end_date = "cast('" ~ last_date[0:10] ~ "'as date)"
+        end_date = "cast(" ~ dbt.dateadd("day", 1, "cast('" ~ last_date[0:10] ~ "' as date)") ~ " as date)"
         )
     }}
 ),
